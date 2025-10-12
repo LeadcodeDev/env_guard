@@ -24,8 +24,8 @@ final class Env {
           as T;
     }
 
-    if (currentValue == null && defaultValue != null) {
-      return defaultValue;
+    if (currentValue == null || currentValue is MissingValue && defaultValue != null) {
+      return defaultValue as T;
     }
 
     return currentValue as T;
