@@ -108,7 +108,8 @@ final class Env {
           data.containsKey(element.key) ? data[element.key] : MissingValue();
 
       element.value.parse(validatorContext, property);
-      resultMap[property.name] = property.value;
+      resultMap[property.name] =
+          property.value is MissingValue ? null : property.value;
     }
 
     if (reporter.hasError) {
