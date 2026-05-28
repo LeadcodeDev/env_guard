@@ -13,5 +13,6 @@ export 'package:env_guard/src/schema/boolean_schema.dart';
 export 'package:env_guard/src/schema/enum_schema.dart';
 export 'package:env_guard/src/schema/number_schema.dart';
 export 'package:env_guard/src/schema/string_schema.dart';
+export 'package:env_guard/src/exceptions/validation_exception.dart';
 export 'package:env_guard/src/simple_error_reporter.dart';
 export 'package:env_guard/src/validator.dart';

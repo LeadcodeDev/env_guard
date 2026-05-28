@@ -3,7 +3,7 @@ import 'dart:io';
 
 import 'package:env_guard/env_guard.dart';
 
-final bracketPattern = RegExp(r'\{(\w+)\}');
+final bracketPattern = RegExp(r'\$\{(\w+)\}|\{(\w+)\}');
 
 final class Env {
   ErrorReporter Function() errorReporter = SimpleErrorReporter.new;
@@ -12,19 +12,36 @@ final class Env {
   final _envParser = EnvParser();
 
   T get<T>(String key, {T? defaultValue}) {
+    return _resolve<T>(key, defaultValue: defaultValue, visiting: const {});
+  }
+
+  T _resolve<T>(
+    String key, {
+    T? defaultValue,
+    required Set<String> visiting,
+  }) {
     final currentValue = _environments[key];
 
     if (currentValue is String) {
-      return currentValue.replaceAllMapped(bracketPattern, (match) {
-            final variableName = match.group(1);
-            return variableName != null
-                ? get(variableName)?.toString() ?? ''
-                : '';
-          })
-          as T;
+      final resolved = currentValue.replaceAllMapped(bracketPattern, (match) {
+        final variableName = match.group(1) ?? match.group(2);
+        if (variableName == null) return '';
+        if (visiting.contains(variableName) || variableName == key) {
+          throw EnvGuardException(
+            'Circular interpolation detected while resolving "$variableName" '
+            '(path: ${[...visiting, key, variableName].join(' -> ')})',
+          );
+        }
+        final nested = _resolve<dynamic>(
+          variableName,
+          visiting: {...visiting, key},
+        );
+        return nested?.toString() ?? '';
+      });
+      return resolved as T;
     }
 
-    if (currentValue == null || currentValue is MissingValue && defaultValue != null) {
+    if (currentValue == null || currentValue is MissingValue) {
       return defaultValue as T;
     }
 
