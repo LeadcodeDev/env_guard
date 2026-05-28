@@ -172,20 +172,15 @@ final class Env {
         envs.where((element) => element.name == target).firstOrNull;
     current ??= envs.where((element) => element.name == '.env').firstOrNull;
 
-    final Map<String, dynamic> validated = {};
+    final Map<String, dynamic> merged = {};
     if (current != null) {
-      final values = _envParser.parse(current.content);
-      for (final element in schema.entries) {
-        if (element.key != 'DART_ENV' &&
-            _environments.containsKey(element.key)) {
-          throw Exception('Environment variable ${element.key} already exists');
-        }
-      }
-
-      validated.addAll(validate(schema, values));
-    } else {
-      validated.addAll(validate(schema, _environments));
+      merged.addAll(_envParser.parse(current.content));
     }
+    for (final entry in _environments.entries) {
+      merged[entry.key] = entry.value;
+    }
+
+    final validated = validate(schema, merged);
 
     for (final element in validated.entries) {
       _environments[element.key] = element.value;
