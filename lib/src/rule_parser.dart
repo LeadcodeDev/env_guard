@@ -28,12 +28,14 @@ class RuleParser implements RuleParserContract {
   }
 
   PropertyContext parse(GuardContext ctx, PropertyContext field) {
-    if (isOptional) {
-      addRule(EnvOptionalRule(), positioned: true);
-    }
+    field.canBeContinue = true;
 
-    while(rules.isNotEmpty) {
-      final rule = rules.removeFirst();
+    final iterationRules = <EnvRule>[
+      if (isOptional) EnvOptionalRule(),
+      ...rules,
+    ];
+
+    for (final rule in iterationRules) {
       rule.handle(ctx, field);
 
       if (!field.canBeContinue) break;
