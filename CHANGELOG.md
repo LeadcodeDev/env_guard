@@ -1,4 +1,4 @@
-## Unreleased
+## 1.3.4
 
 - Fix a second `define()` turning values validated by a previous one back into raw OS strings
 - Accept an already-resolved enum value when a key is validated again
