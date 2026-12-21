@@ -1,3 +1,9 @@
+## Unreleased
+
+- Fix a second `define()` turning values validated by a previous one back into raw OS strings
+- Accept an already-resolved enum value when a key is validated again
+- Resolve `.env.<DART_ENV>` from the enum value when `DART_ENV` was validated as an enum
+
 ## 1.3.3
 
 - Fix parser crash on values containing `=` or `:` (JWT secrets, URLs, base64)
