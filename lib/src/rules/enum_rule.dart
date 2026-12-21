@@ -17,6 +17,10 @@ final class EnvEnumRule<T> implements EnvRule {
       return;
     }
 
+    if (source.contains(property.value)) {
+      return;
+    }
+
     final values = source.where((element) => element.value == property.value);
     if (values.firstOrNull == null) {
       final str = message ?? 'The value must match one of the expected enum values ${source.map((e) => e.value).toList()}';
