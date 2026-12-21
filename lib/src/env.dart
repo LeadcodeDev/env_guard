@@ -9,6 +9,7 @@ final class Env {
   ErrorReporter Function() errorReporter = SimpleErrorReporter.new;
 
   final Map<String, dynamic> _environments = {};
+  final Set<String> _validatedKeys = {};
   final _envParser = EnvParser();
 
   T get<T>(String key, {T? defaultValue}) {
@@ -50,6 +51,7 @@ final class Env {
 
   void dispose() {
     _environments.clear();
+    _validatedKeys.clear();
   }
 
   EnvString string({String? message}) {
@@ -173,7 +175,13 @@ final class Env {
     final loader = Loader(root ?? Directory.current);
 
     if (includeDartEnv) {
-      _environments.addEntries(Platform.environment.entries);
+      for (final entry in Platform.environment.entries) {
+        final isValidated = _validatedKeys.contains(entry.key) &&
+            _environments[entry.key] != null;
+        if (!isValidated) {
+          _environments[entry.key] = entry.value;
+        }
+      }
     }
 
     if (!_environments.containsKey('DART_ENV')) {
@@ -184,7 +192,8 @@ final class Env {
     }
 
     final envs = loader.load();
-    final target = '.env.${_environments['DART_ENV']}';
+    final dartEnv = _environments['DART_ENV'];
+    final target = '.env.${dartEnv is Enumerable ? dartEnv.value : dartEnv}';
 
     EnvEntry? current =
         envs.where((element) => element.name == target).firstOrNull;
@@ -202,6 +211,7 @@ final class Env {
 
     for (final element in validated.entries) {
       _environments[element.key] = element.value;
+      _validatedKeys.add(element.key);
     }
   }
 
